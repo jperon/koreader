@@ -102,8 +102,7 @@
           wget
           ccache
           gdb
-          # lpeg lets a plain luajit compile the .moon sources of the
-          # custom_plugins outside of KOReader (moonscript's parser needs it).
+          # lpeg lets a plain luajit run moonscript's parser outside of KOReader.
           (luajit.withPackages (ps: [ ps.lpeg ]))
           luajitPackages.luacheck
           p7zip
@@ -180,23 +179,6 @@
           '';
         };
 
-        # Checks vatican.koplugin against the live site, which the offline unit
-        # tests deliberately cannot do. Needs an emulator build (nix run .#build).
-        vaticanSmoke = pkgs.writeShellApplication {
-          name = "vatican-smoke";
-          runtimeInputs = commonPackages;
-          text = ''
-            ${commonEnv}
-            ${emulatorEnv}
-            emulator=(./koreader-emulator-*/koreader)
-            if [ ! -x "''${emulator[0]}/luajit" ]; then
-              echo "$0: no emulator build found — run 'nix run .#build' first" >&2
-              exit 1
-            fi
-            cd "''${emulator[0]}"
-            exec ./luajit ../../custom_plugins/vatican.koplugin/smoketest.lua "$@"
-          '';
-        };
       in
       {
         devShells.default = pkgs.mkShell {
@@ -216,10 +198,6 @@
           test = {
             type = "app";
             program = "${kodevApp "koreader-test" "test"}/bin/koreader-test";
-          };
-          vatican-smoke = {
-            type = "app";
-            program = "${vaticanSmoke}/bin/vatican-smoke";
           };
           default = self.apps.${system}.run;
         };
