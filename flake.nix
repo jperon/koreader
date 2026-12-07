@@ -186,6 +186,12 @@
           shellHook = commonEnv + emulatorEnv + androidEnv;
         };
 
+        # Shell léger pour lancer l'émulateur construit, sans SDK Android.
+        devShells.emulator = pkgs.mkShell {
+          packages = commonPackages;
+          shellHook = commonEnv + emulatorEnv;
+        };
+
         apps = {
           build = {
             type = "app";
